@@ -29,7 +29,19 @@ jobs:
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze --no-fatal-infos
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          STATUS=$?
+          cat analyze.log
+          if [ $STATUS -ne 0 ]; then
+            while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "::error::$line"
+              fi
+            done < analyze.log
+            exit $STATUS
+          fi
 
       - name: Run tests
         run: flutter test
