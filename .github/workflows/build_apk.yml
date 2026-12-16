@@ -25,41 +25,27 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Sync official Android Gradle scaffolding
+        run: |
+          flutter create --platforms=android --org com.privatevault --project-name app /tmp/pv_tpl
+          rm -rf android/gradle android/gradlew android/gradlew.bat android/gradle.properties android/settings.gradle android/settings.gradle.kts android/build.gradle android/build.gradle.kts android/app/build.gradle android/app/build.gradle.kts
+          cp -r /tmp/pv_tpl/android/gradle android/
+          cp /tmp/pv_tpl/android/gradlew /tmp/pv_tpl/android/gradlew.bat /tmp/pv_tpl/android/gradle.properties android/
+          cp /tmp/pv_tpl/android/settings.gradle* /tmp/pv_tpl/android/build.gradle* android/
+          cp /tmp/pv_tpl/android/app/build.gradle* android/app/
+          sed -i 's/flutter.minSdkVersion/23/g' android/app/build.gradle*
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze code
-        run: |
-          set +e
-          flutter analyze --no-fatal-infos > analyze.log 2>&1
-          STATUS=$?
-          cat analyze.log
-          if [ $STATUS -ne 0 ]; then
-            while IFS= read -r line; do
-              if [ -n "$line" ]; then
-                echo "::error::$line"
-              fi
-            done < analyze.log
-            exit $STATUS
-          fi
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
 
       - name: Build release APK
-        run: |
-          set +e
-          flutter build apk --release > build.log 2>&1
-          STATUS=$?
-          cat build.log
-          if [ $STATUS -ne 0 ]; then
-            grep -A 15 "What went wrong:" build.log | while IFS= read -r line; do
-              if [ -n "$line" ]; then
-                echo "::error::$line"
-              fi
-            done
-            exit $STATUS
-          fi
+        run: flutter build apk --release
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
