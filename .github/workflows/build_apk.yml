@@ -53,8 +53,10 @@ jobs:
           STATUS=$?
           cat build.log
           if [ $STATUS -ne 0 ]; then
-            grep -E "Caused by:|FAILURE:|ERROR:|Execution failed" build.log | head -n 10 | while IFS= read -r line; do
-              echo "::error::$line"
+            grep -A 15 "What went wrong:" build.log | while IFS= read -r line; do
+              if [ -n "$line" ]; then
+                echo "::error::$line"
+              fi
             done
             exit $STATUS
           fi
