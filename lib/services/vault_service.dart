@@ -98,7 +98,7 @@ class VaultService {
             : (isVideo ? '.mp4' : '.jpg');
 
         final uniqueId =
-            '${DateTime.now().microsecondsSinceEpoch}_${copiedCount}';
+            '${DateTime.now().microsecondsSinceEpoch}_$copiedCount';
         final targetFileName = 'vault_$uniqueId$ext';
         final targetPath = p.join(vaultDir.path, targetFileName);
 
