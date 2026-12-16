@@ -150,21 +150,16 @@ class VaultService {
     if (!await item.file.exists()) return false;
 
     try {
-      final AssetEntity? savedAsset;
       if (item.isVideo) {
-        savedAsset = await PhotoManager.editor.saveVideo(
+        await PhotoManager.editor.saveVideo(
           item.file,
           title: item.originalName,
         );
       } else {
-        savedAsset = await PhotoManager.editor.saveImageWithPath(
+        await PhotoManager.editor.saveImageWithPath(
           item.file.path,
           title: item.originalName,
         );
-      }
-
-      if (savedAsset == null) {
-        return false;
       }
 
       await deletePermanently(item);
